@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080C0A">
+<title>Schedule · SMD</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schedule">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080C0A;
+  --bg-2:#0E1411;
+  --surface:#121916;
+  --surface-2:#1A221E;
+  --surface-3:#222D27;
+  --border:#1F2A24;
+  --border-2:#2A3830;
+  --neon:#00FF88;
+  --neon-dim:#00cc6e;
+  --neon-glow:rgba(0,255,136,.18);
+  --text:#E8F0EA;
+  --muted:#7C8C82;
+  --warn:#FF4D4D;
+  --amber:#FFB627;
+  --blue:#4DABFF;
+  --purple:#B97DFF;
+  --pink:#FF6FAB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'Barlow Condensed',sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at top right, rgba(0,255,136,.04), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(0,255,136,.03), transparent 50%),
+    var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.025;z-index:1;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* ========== HEADER ========== */
+header{
+  padding:16px 16px 14px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+  background:rgba(8,12,10,.92);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:32px;height:32px;border:1.5px solid var(--neon);
+  display:grid;place-items:center;
+  font-family:'Share Tech Mono',monospace;color:var(--neon);
+  font-size:13px;font-weight:700;
+  box-shadow:0 0 12px var(--neon-glow);
+  flex-shrink:0;
+}
+.brand-text{display:flex;flex-direction:column;line-height:1;min-width:0}
+.brand-text .top{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+.brand-text .bot{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:1px}
+.header-actions{display:flex;gap:6px;align-items:center}
+.icon-btn{
+  width:36px;height:36px;
+  background:var(--surface);border:1px solid var(--border);
+  display:grid;place-items:center;
+  color:var(--text);cursor:pointer;
+  border-radius:4px;font-size:18px;
+  transition:all .15s;
+}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn:hover{border-color:var(--neon-dim);color:var(--neon)}
+.lang-toggle{
+  display:flex;background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;overflow:hidden;
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1.5px;
+}
+.lang-toggle button{
+  background:transparent;border:0;color:var(--muted);
+  padding:9px 10px;cursor:pointer;text-transform:uppercase;
+  font-family:inherit;font-size:inherit;letter-spacing:inherit;
+  font-weight:700;transition:all .15s;min-width:36px;
+}
+.lang-toggle button.active{background:var(--neon);color:#000}
+
+/* ========== VIEWS ========== */
+.view{display:none;padding:14px 16px 100px;max-width:720px;margin:0 auto;position:relative;z-index:2;animation:fadeIn .25s ease both}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h1{
+  font-weight:800;font-size:26px;
+  text-transform:uppercase;letter-spacing:.5px;line-height:.95;
+  margin-bottom:16px;
+}
+h1 .accent{color:var(--neon);text-shadow:0 0 18px var(--neon-glow)}
+h2{
+  font-weight:700;font-size:18px;
+  text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:10px;
+}
+
+.section-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;
+  margin:14px 0 8px;
+}
+.section-label.first{margin-top:0}
+
+/* ========== HOME VIEW (LIST) ========== */
+.empty-state{
+  background:var(--surface);
+  border:1px dashed var(--border-2);
+  padding:32px 20px;text-align:center;
+  border-radius:6px;color:var(--muted);
+  margin-top:20px;
+}
+.empty-state .icon{font-size:36px;color:var(--neon);opacity:.6;margin-bottom:8px}
+.empty-state .text{font-size:14px;line-height:1.5}
+
+.schedule-list{display:flex;flex-direction:column;gap:8px}
+.schedule-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--neon);
+  border-radius:4px;
+  padding:13px 14px;
+  cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;transition:all .15s;
+  position:relative;
+}
+.schedule-card:active{transform:scale(.99)}
+.schedule-card:hover{border-color:var(--neon-dim)}
+.schedule-card-info{flex:1;min-width:0}
+.schedule-card .title{
+  font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.schedule-card .meta{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--muted);
+  letter-spacing:1px;
+}
+.schedule-card .count{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--neon);
+  letter-spacing:1px;margin-top:3px;
+}
+.schedule-card-actions{display:flex;gap:4px;flex-shrink:0}
+.mini-btn{
+  width:32px;height:32px;
+  background:var(--surface-2);border:1px solid var(--border);
+  display:grid;place-items:center;
+  color:var(--muted);cursor:pointer;
+  border-radius:3px;font-size:14px;
+  transition:all .12s;
+}
+.mini-btn:hover{color:var(--text);border-color:var(--border-2)}
+.mini-btn.danger:hover{color:var(--warn);border-color:var(--warn)}
+
+/* ========== BUTTONS ========== */
+.btn{
+  background:var(--neon);color:#000;
+  border:0;border-radius:4px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:800;font-size:15px;
+  text-transform:uppercase;letter-spacing:1.5px;
+  padding:13px 16px;cursor:pointer;
+  box-shadow:0 0 16px var(--neon-glow);
+  transition:transform .1s, box-shadow .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.98)}
+.btn.full{width:100%}
+.btn.secondary{
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+.btn.secondary:hover{border-color:var(--neon-dim);color:var(--neon)}
+.btn.ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+.btn.danger{background:var(--warn);box-shadow:0 0 16px rgba(255,77,77,.25)}
+
+.fab{
+  position:fixed;
+  right:max(20px, env(safe-area-inset-right));
+  bottom:max(24px, env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;
+  background:var(--neon);color:#000;
+  border:0;cursor:pointer;
+  display:grid;place-items:center;
+  font-size:28px;font-weight:300;
+  box-shadow:0 4px 20px var(--neon-glow), 0 0 30px var(--neon-glow);
+  z-index:40;
+  transition:transform .15s;
+}
+.fab:active{transform:scale(.92)}
+
+/* ========== EDIT SCHEDULE VIEW ========== */
+.back-bar{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.back-btn{
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);width:36px;height:36px;
+  border-radius:4px;cursor:pointer;
+  display:grid;place-items:center;font-size:18px;
+  flex-shrink:0;
+}
+.schedule-title-display{
+  flex:1;min-width:0;
+  font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.field{margin-bottom:14px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{
+  display:block;
+  font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted);font-weight:500;
+  margin-bottom:5px;
+  font-family:'Share Tech Mono',monospace;
+}
+input[type="text"], input[type="email"], input[type="date"], textarea, select{
+  width:100%;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:15px;
+  padding:11px 12px;
+  border-radius:4px;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input[type="date"]{
+  font-family:'Share Tech Mono',monospace;
+  font-size:14px;
+  letter-spacing:.5px;
+  color-scheme:dark;
+}
+input:focus, textarea:focus, select:focus{outline:0;border-color:var(--neon);box-shadow:0 0 0 3px var(--neon-glow)}
+textarea{min-height:60px;resize:vertical;font-family:'Barlow Condensed',sans-serif}
+::placeholder{color:#3a4842}
+.select-wrap{position:relative}
+.select-wrap::after{
+  content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--neon);font-size:12px;pointer-events:none;
+}
+.select-wrap select{padding-right:34px;cursor:pointer}
+
+/* ========== DAY CARDS ========== */
+.day-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  margin-bottom:10px;
+  overflow:hidden;
+  transition:border-color .15s;
+}
+.day-card.off{opacity:.55}
+.day-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--border);
+  gap:10px;
+}
+.day-card.off .day-header{border-bottom:0}
+.day-title{
+  display:flex;flex-direction:column;line-height:1.1;min-width:0;
+}
+.day-title .weekday{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--neon);
+  letter-spacing:1.5px;text-transform:uppercase;
+}
+.day-title .date{
+  font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px;
+}
+.day-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.off-btn{
+  background:var(--surface-3);
+  border:1px solid var(--border-2);
+  color:var(--muted);
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:1px;
+  padding:6px 10px;border-radius:3px;cursor:pointer;
+  text-transform:uppercase;
+}
+.off-btn.active{background:var(--amber);color:#000;border-color:var(--amber)}
+
+.tasks-container{padding:10px 12px 12px}
+.task-list{display:flex;flex-direction:column;gap:6px;min-height:8px}
+.no-tasks{
+  color:var(--muted);font-style:italic;font-size:13px;text-align:center;
+  padding:10px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;
+}
+
+.task-row{
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:9px 10px 9px 8px;
+  display:flex;align-items:flex-start;gap:6px;
+  cursor:grab;
+  transition:border-color .12s, transform .12s, box-shadow .12s;
+}
+.task-row:active{cursor:grabbing}
+.task-row.dragging{opacity:.5;transform:scale(.98)}
+.task-row.drag-over{border-color:var(--neon);box-shadow:0 0 12px var(--neon-glow)}
+.drag-handle{
+  color:var(--muted);font-size:14px;cursor:grab;
+  padding:3px 4px;line-height:1;letter-spacing:-1px;
+  user-select:none;-webkit-user-select:none;
+  flex-shrink:0;
+}
+.task-row:hover .drag-handle{color:var(--text)}
+.task-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.task-line-1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-type-badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;font-weight:700;
+  padding:3px 7px;border-radius:2px;
+  letter-spacing:1px;text-transform:uppercase;
+  flex-shrink:0;
+}
+.task-type-badge.cleaning{background:var(--blue);color:#000}
+.task-type-badge.cctv{background:var(--purple);color:#000}
+.task-type-badge.lining{background:var(--neon);color:#000}
+.task-type-badge.pressure-test{background:var(--amber);color:#000}
+.task-type-badge.other{background:var(--pink);color:#000}
+.task-segment{
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;color:var(--text);font-weight:700;
+}
+.task-location{
+  font-size:14px;color:var(--text);
+}
+.task-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:1px}
+.task-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;color:var(--neon);
+  border:1px solid var(--border-2);
+  background:var(--surface);
+  padding:1px 6px;border-radius:2px;
+  letter-spacing:1px;text-transform:uppercase;
+}
+.task-notes{
+  font-size:12px;color:var(--muted);
+  font-style:italic;margin-top:2px;
+  word-break:break-word;
+}
+.task-row-actions{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.task-row-actions .mini-btn{width:26px;height:26px;font-size:11px;background:transparent;border:0}
+.task-row-actions .mini-btn:hover{background:var(--surface-3)}
+
+.add-task-btn{
+  width:100%;
+  background:transparent;
+  border:1px dashed var(--border-2);
+  color:var(--muted);
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  padding:9px;cursor:pointer;
+  margin-top:8px;
+  border-radius:3px;
+  transition:all .15s;
+}
+.add-task-btn:hover{border-color:var(--neon);color:var(--neon)}
+
+/* ========== MODAL ========== */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:100;display:none;
+  padding:20px;
+  align-items:flex-end;justify-content:center;
+}
+.modal-backdrop.show{display:flex;animation:fadeIn .2s ease both}
+.modal{
+  background:var(--surface);
+  border:1px solid var(--border-2);
+  border-radius:8px 8px 0 0;
+  width:100%;max-width:520px;
+  max-height:90vh;overflow-y:auto;
+  padding:18px 18px 24px;
+  animation:slideUp .25s ease both;
+  position:relative;
+}
+@media(min-width:520px){
+  .modal-backdrop{align-items:center}
+  .modal{border-radius:8px}
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+.modal-title{
+  font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:1px;
+}
+.modal-close{
+  background:transparent;border:0;color:var(--muted);
+  font-size:24px;cursor:pointer;line-height:1;padding:0 4px;
+}
+.modal-close:hover{color:var(--text)}
+.modal-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-top:16px;padding-top:14px;
+  border-top:1px solid var(--border);
+}
+
+/* Task type quick-select */
+.type-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(90px, 1fr));
+  gap:6px;
+}
+.type-option{
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  padding:10px 6px;
+  text-align:center;
+  cursor:pointer;
+  border-radius:4px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:1px;
+  color:var(--muted);
+  text-transform:uppercase;
+  transition:all .12s;
+}
+.type-option:hover{border-color:var(--border-2);color:var(--text)}
+.type-option.selected{
+  background:var(--neon);color:#000;
+  border-color:var(--neon);
+  box-shadow:0 0 12px var(--neon-glow);
+  font-weight:700;
+}
+
+/* Tag checkboxes */
+.tag-grid{
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+.tag-chip{
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  padding:6px 12px;
+  cursor:pointer;
+  border-radius:14px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:1px;
+  color:var(--muted);
+  text-transform:uppercase;
+  transition:all .12s;
+  user-select:none;-webkit-user-select:none;
+}
+.tag-chip.selected{
+  background:var(--neon);color:#000;
+  border-color:var(--neon);
+  font-weight:700;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  bottom:90px;left:50%;transform:translateX(-50%);
+  background:var(--surface);
+  border:1px solid var(--neon);
+  border-radius:4px;
+  padding:10px 16px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;letter-spacing:1px;
+  color:var(--neon);text-transform:uppercase;
+  box-shadow:0 0 20px var(--neon-glow);
+  z-index:200;
+  animation:toastIn .25s ease, toastOut .25s ease 2.5s forwards;
+  pointer-events:none;
+}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%, 10px)}to{opacity:1;transform:translate(-50%, 0)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%, 10px)}}
+
+/* Confirm dialog */
+.confirm-text{font-size:14px;line-height:1.5;color:var(--text);margin-bottom:6px}
+.confirm-sub{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:.5px}
+
+/* ========== SETTINGS VIEW ========== */
+.settings-section{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:14px;
+  margin-bottom:12px;
+}
+
+/* ========== PDF PREVIEW MODAL ========== */
+.preview-options{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.preview-option{
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  padding:12px 14px;
+  border-radius:4px;
+  cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  transition:all .12s;
+}
+.preview-option:hover{border-color:var(--border-2)}
+.preview-option.selected{
+  border-color:var(--neon);
+  background:rgba(0,255,136,.05);
+  box-shadow:0 0 12px var(--neon-glow);
+}
+.preview-option .opt-radio{
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--border-2);
+  flex-shrink:0;position:relative;
+}
+.preview-option.selected .opt-radio{
+  border-color:var(--neon);
+}
+.preview-option.selected .opt-radio::after{
+  content:'';position:absolute;
+  top:3px;left:3px;width:8px;height:8px;
+  border-radius:50%;background:var(--neon);
+  box-shadow:0 0 8px var(--neon);
+}
+.preview-option .opt-text{flex:1}
+.preview-option .opt-title{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.preview-option .opt-desc{font-size:12px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+
+footer{
+  padding:12px 20px;border-top:1px solid var(--border);
+  text-align:center;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;
+}
+footer .v{color:var(--neon)}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="logo">SMD</div>
+      <div class="brand-text">
+        <span class="top">S.M.D SOLUTIONS</span>
+        <span class="bot" data-i18n="brand.subtitle">Schedule</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+      <div class="lang-toggle">
+        <button type="button" class="active" data-lang="fr">FR</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOME VIEW ============ -->
+<div class="view active" id="homeView">
+  <h1><span data-i18n="home.title1">Mes</span> <span class="accent" data-i18n="home.title2">Schedules</span></h1>
+  <div id="scheduleList" class="schedule-list"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="icon">▦</div>
+    <div class="text" data-i18n="home.empty">Aucun schedule sauvegardé.<br>Touche le bouton + pour en créer un.</div>
+  </div>
+</div>
+
+<!-- ============ EDIT SCHEDULE VIEW ============ -->
+<div class="view" id="editView">
+  <div class="back-bar">
+    <button class="back-btn" id="backToHome" aria-label="Back">←</button>
+    <div class="schedule-title-display" id="scheduleTitleDisplay">—</div>
+    <button class="mini-btn" id="exportBtn" title="Export PDF" style="width:36px;height:36px;font-size:14px" aria-label="Export PDF">⤓</button>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label data-i18n="edit.startDate">Date de début</label>
+      <input type="date" id="startDate">
+    </div>
+    <div class="field">
+      <label data-i18n="edit.endDate">Date de fin</label>
+      <input type="date" id="endDate">
+    </div>
+  </div>
+
+  <div class="field">
+    <label data-i18n="edit.title">Titre du schedule (optionnel)</label>
+    <input type="text" id="scheduleTitle" placeholder="">
+  </div>
+
+  <div class="section-label" id="daysSectionLabel">// Jours</div>
+  <div id="daysContainer"></div>
+</div>
+
+<!-- ============ SETTINGS VIEW ============ -->
+<div class="view" id="settingsView">
+  <div class="back-bar">
+    <button class="back-btn" id="backFromSettings" aria-label="Back">←</button>
+    <div class="schedule-title-display" data-i18n="settings.title">Paramètres</div>
+  </div>
+
+  <div class="settings-section">
+    <div class="section-label first" data-i18n="settings.userInfo">// Informations utilisateur</div>
+    <div class="field">
+      <label data-i18n="settings.userName">Nom</label>
+      <input type="text" id="settingUserName" placeholder="ex: Alexandre Guérard">
+    </div>
+    <div class="field">
+      <label data-i18n="settings.company">Entreprise</label>
+      <input type="text" id="settingCompany" placeholder="ex: Vortex Water">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="section-label first" data-i18n="settings.defaultTitle">// Titre par défaut</div>
+    <div class="field">
+      <label data-i18n="settings.titleTemplate">Modèle de titre</label>
+      <input type="text" id="settingTitleTemplate" placeholder="">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:.5px;line-height:1.5">
+        <span data-i18n="settings.placeholders">Variables disponibles :</span>
+        <code style="color:var(--neon)">{start}</code> · <code style="color:var(--neon)">{end}</code>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn full" id="saveSettings" data-i18n="settings.save">Enregistrer</button>
+</div>
+
+<!-- ============ TASK EDIT MODAL ============ -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="taskModalTitle" data-i18n="task.modalTitle">Nouvelle tâche</div>
+      <button class="modal-close" id="closeTaskModal" aria-label="Close">×</button>
+    </div>
+
+    <div class="field">
+      <label data-i18n="task.type">Type de tâche</label>
+      <div class="type-grid" id="typeGrid"></div>
+    </div>
+
+    <div class="field" id="customTypeField" style="display:none">
+      <label data-i18n="task.customType">Type personnalisé</label>
+      <input type="text" id="customTypeInput" placeholder="">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label data-i18n="task.pointFrom">Point de départ</label>
+        <input type="text" id="pointFrom" placeholder="P1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label data-i18n="task.pointTo">Point d'arrivée</label>
+        <input type="text" id="pointTo" placeholder="P6" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label data-i18n="task.location">Rue / Secteur</label>
+      <input type="text" id="taskLocation" placeholder="" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label data-i18n="task.tags">Étiquettes</label>
+      <div class="tag-grid" id="tagGrid"></div>
+    </div>
+
+    <div class="field">
+      <label data-i18n="task.notes">Notes additionnelles</label>
+      <textarea id="taskNotes" placeholder=""></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelTask" data-i18n="action.cancel">Annuler</button>
+      <button class="btn" id="saveTask" data-i18n="action.save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title" id="confirmTitle" data-i18n="confirm.title">Confirmer</div>
+      <button class="modal-close" id="closeConfirm" aria-label="Close">×</button>
+    </div>
+    <div class="confirm-text" id="confirmText"></div>
+    <div class="confirm-sub" id="confirmSub"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="confirmCancel" data-i18n="action.cancel">Annuler</button>
+      <button class="btn danger" id="confirmOk" data-i18n="action.delete">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXPORT PDF MODAL ============ -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="export.modalTitle">Exporter en PDF</div>
+      <button class="modal-close" id="closeExportModal" aria-label="Close">×</button>
+    </div>
+
+    <div class="section-label first" data-i18n="export.chooseFormat">// Choisir le format</div>
+    <div class="preview-options" id="previewOptions">
+      <div class="preview-option selected" data-format="table">
+        <div class="opt-radio"></div>
+        <div class="opt-text">
+          <div class="opt-title" data-i18n="export.table">Format tableau</div>
+          <div class="opt-desc" data-i18n="export.tableDesc">Vue tableau structuré, lecture rapide</div>
+        </div>
+      </div>
+      <div class="preview-option" data-format="list">
+        <div class="opt-radio"></div>
+        <div class="opt-text">
+          <div class="opt-title" data-i18n="export.list">Format liste</div>
+          <div class="opt-desc" data-i18n="export.listDesc">Style notes manuscrites, par jour</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelExport" data-i18n="action.cancel">Annuler</button>
+      <button class="btn" id="confirmExport" data-i18n="export.generate">Générer PDF</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="newScheduleFab" aria-label="New schedule">+</button>
+
+<footer>
+  smddesign.ca &nbsp;//&nbsp; <span class="v">v1.0</span>
+</footer>
+
+<!-- jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ============================================================
+// I18N
+// ============================================================
+const I18N = {
+  fr: {
+    'html.lang':'fr-CA',
+    'brand.subtitle':'Schedule',
+    'home.title1':'Mes',
+    'home.title2':'Schedules',
+    'home.empty':'Aucun schedule sauvegardé.<br>Touche le bouton + pour en créer un.',
+    'edit.startDate':'Date de début',
+    'edit.endDate':'Date de fin',
+    'edit.title':'Titre du schedule (optionnel)',
+    'edit.days':'// Jours',
+    'edit.invalidDates':'Les dates sont invalides ou la date de fin précède celle de début.',
+    'edit.titleAuto':'Schedule approximatif du {start} au {end}',
+    'edit.tasksCount':'{n} tâche(s)',
+    'edit.noTasks':'Aucune tâche',
+    'edit.addTask':'+ Ajouter une tâche',
+    'edit.off':'OFF',
+    'edit.untitled':'Schedule sans titre',
+    'task.modalTitle':'Nouvelle tâche',
+    'task.modalEdit':'Modifier la tâche',
+    'task.type':'Type de tâche',
+    'task.customType':'Type personnalisé',
+    'task.pointFrom':'Point de départ',
+    'task.pointTo':'Point d\'arrivée',
+    'task.location':'Rue / Secteur',
+    'task.tags':'Étiquettes',
+    'task.notes':'Notes additionnelles',
+    'types.cleaning':'Cleaning',
+    'types.cctv':'CCTV',
+    'types.lining':'Lining',
+    'types.pressure-test':'Pressure',
+    'types.other':'Autre',
+    'tags.plug':'Plug',
+    'tags.drill':'Drill',
+    'tags.v1-v2':'V1-V2',
+    'tags.v3':'V3',
+    'action.save':'Enregistrer',
+    'action.cancel':'Annuler',
+    'action.delete':'Supprimer',
+    'action.confirm':'Confirmer',
+    'confirm.title':'Confirmer',
+    'confirm.deleteSched':'Supprimer ce schedule?',
+    'confirm.deleteSchedSub':'Cette action est irréversible.',
+    'confirm.deleteTask':'Supprimer cette tâche?',
+    'confirm.deleteTaskSub':'',
+    'settings.title':'Paramètres',
+    'settings.userInfo':'// Informations utilisateur',
+    'settings.userName':'Nom',
+    'settings.company':'Entreprise',
+    'settings.defaultTitle':'// Titre par défaut',
+    'settings.titleTemplate':'Modèle de titre',
+    'settings.placeholders':'Variables disponibles :',
+    'settings.save':'Enregistrer',
+    'settings.saved':'Paramètres enregistrés',
+    'settings.defaultName':'Alexandre Guérard',
+    'settings.defaultCompany':'Vortex Water',
+    'settings.defaultTpl':'Schedule approximatif du {start} au {end}',
+    'export.modalTitle':'Exporter en PDF',
+    'export.chooseFormat':'// Choisir le format',
+    'export.table':'Format tableau',
+    'export.tableDesc':'Vue tableau structuré, lecture rapide',
+    'export.list':'Format liste',
+    'export.listDesc':'Style notes manuscrites, par jour',
+    'export.generate':'Générer PDF',
+    'export.success':'PDF généré',
+    'export.error':'Erreur lors de la génération',
+    'export.empty':'Le schedule est vide.',
+    'pdf.scheduleFor':'Schedule',
+    'pdf.period':'Période',
+    'pdf.generated':'Généré le',
+    'pdf.preparedBy':'Préparé par',
+    'pdf.day':'Jour',
+    'pdf.date':'Date',
+    'pdf.type':'Type',
+    'pdf.segment':'Segment',
+    'pdf.location':'Rue / Secteur',
+    'pdf.notes':'Notes',
+    'pdf.offDay':'JOUR DE CONGÉ',
+    'pdf.noTask':'(aucune tâche planifiée)',
+    'pdf.page':'Page',
+    'pdf.of':'sur',
+    'weekdays':['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],
+    'weekdaysShort':['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],
+    'months':['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+    'monthsShort':['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'],
+    'toast.created':'Schedule créé',
+    'toast.deleted':'Schedule supprimé',
+    'toast.taskDeleted':'Tâche supprimée'
+  },
+  en:{
+    'html.lang':'en-CA',
+    'brand.subtitle':'Schedule',
+    'home.title1':'My',
+    'home.title2':'Schedules',
+    'home.empty':'No saved schedules.<br>Tap the + button to create one.',
+    'edit.startDate':'Start date',
+    'edit.endDate':'End date',
+    'edit.title':'Schedule title (optional)',
+    'edit.days':'// Days',
+    'edit.invalidDates':'Dates are invalid or end date is before start date.',
+    'edit.titleAuto':'Approximate schedule from {start} to {end}',
+    'edit.tasksCount':'{n} task(s)',
+    'edit.noTasks':'No tasks',
+    'edit.addTask':'+ Add task',
+    'edit.off':'OFF',
+    'edit.untitled':'Untitled schedule',
+    'task.modalTitle':'New task',
+    'task.modalEdit':'Edit task',
+    'task.type':'Task type',
+    'task.customType':'Custom type',
+    'task.pointFrom':'From point',
+    'task.pointTo':'To point',
+    'task.location':'Street / Sector',
+    'task.tags':'Tags',
+    'task.notes':'Additional notes',
+    'types.cleaning':'Cleaning',
+    'types.cctv':'CCTV',
+    'types.lining':'Lining',
+    'types.pressure-test':'Pressure',
+    'types.other':'Other',
+    'tags.plug':'Plug',
+    'tags.drill':'Drill',
+    'tags.v1-v2':'V1-V2',
+    'tags.v3':'V3',
+    'action.save':'Save',
+    'action.cancel':'Cancel',
+    'action.delete':'Delete',
+    'action.confirm':'Confirm',
+    'confirm.title':'Confirm',
+    'confirm.deleteSched':'Delete this schedule?',
+    'confirm.deleteSchedSub':'This action cannot be undone.',
+    'confirm.deleteTask':'Delete this task?',
+    'confirm.deleteTaskSub':'',
+    'settings.title':'Settings',
+    'settings.userInfo':'// User info',
+    'settings.userName':'Name',
+    'settings.company':'Company',
+    'settings.defaultTitle':'// Default title',
+    'settings.titleTemplate':'Title template',
+    'settings.placeholders':'Available variables:',
+    'settings.save':'Save',
+    'settings.saved':'Settings saved',
+    'settings.defaultName':'Alexandre Guérard',
+    'settings.defaultCompany':'Vortex Water',
+    'settings.defaultTpl':'Approximate schedule from {start} to {end}',
+    'export.modalTitle':'Export to PDF',
+    'export.chooseFormat':'// Choose format',
+    'export.table':'Table format',
+    'export.tableDesc':'Structured table view, quick reading',
+    'export.list':'List format',
+    'export.listDesc':'Handwritten notes style, by day',
+    'export.generate':'Generate PDF',
+    'export.success':'PDF generated',
+    'export.error':'Error generating PDF',
+    'export.empty':'Schedule is empty.',
+    'pdf.scheduleFor':'Schedule',
+    'pdf.period':'Period',
+    'pdf.generated':'Generated on',
+    'pdf.preparedBy':'Prepared by',
+    'pdf.day':'Day',
+    'pdf.date':'Date',
+    'pdf.type':'Type',
+    'pdf.segment':'Segment',
+    'pdf.location':'Street / Sector',
+    'pdf.notes':'Notes',
+    'pdf.offDay':'OFF DAY',
+    'pdf.noTask':'(no tasks planned)',
+    'pdf.page':'Page',
+    'pdf.of':'of',
+    'weekdays':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    'weekdaysShort':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    'months':['January','February','March','April','May','June','July','August','September','October','November','December'],
+    'monthsShort':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    'toast.created':'Schedule created',
+    'toast.deleted':'Schedule deleted',
+    'toast.taskDeleted':'Task deleted'
+  }
+};
+
+const TASK_TYPES = ['cleaning','cctv','lining','pressure-test','other'];
+const TAGS = ['plug','drill','v1-v2','v3'];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentLang = 'fr';
+let settings = {
+  userName: '',
+  company: '',
+  titleTemplate: ''
+};
+let schedules = [];          // loaded from IndexedDB
+let currentSchedule = null;  // schedule being edited
+let editingTask = null;      // { dayIdx, taskIdx } or null for new task
+let editingTaskTypeBuffer = 'cleaning';
+let editingTaskTagsBuffer = [];
+let pendingConfirm = null;   // callback for confirm dialog
+let selectedExportFormat = 'table';
+
+// ============================================================
+// I18N HELPERS
+// ============================================================
+function t(key){
+  const v = I18N[currentLang][key];
+  return v === undefined ? key : v;
+}
+
+function applyTranslations(){
+  document.documentElement.setAttribute('lang', t('html.lang'));
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = t(key);
+    if (key === 'home.empty') el.innerHTML = val;
+    else el.textContent = val;
+  });
+  // dynamic placeholders
+  document.getElementById('settingUserName').placeholder = `ex: ${t('settings.defaultName')}`;
+  document.getElementById('settingCompany').placeholder = `ex: ${t('settings.defaultCompany')}`;
+  document.getElementById('settingTitleTemplate').placeholder = t('settings.defaultTpl');
+  document.getElementById('scheduleTitle').placeholder = (settings.titleTemplate || t('settings.defaultTpl'))
+    .replace('{start}','...')
+    .replace('{end}','...');
+  document.getElementById('daysSectionLabel').textContent = t('edit.days');
+  // re-render dynamic content
+  renderTypeGrid();
+  renderTagGrid();
+  renderHome();
+  if (currentSchedule) renderEditView();
+}
+
+document.querySelectorAll('.lang-toggle button').forEach(b => b.addEventListener('click', () => {
+  if (b.classList.contains('active')) return;
+  document.querySelectorAll('.lang-toggle button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  currentLang = b.dataset.lang;
+  try { localStorage.setItem('smd-sched-lang', currentLang); } catch(e){}
+  applyTranslations();
+}));
+
+// ============================================================
+// DATE HELPERS
+// ============================================================
+function pad2(n){return String(n).padStart(2,'0')}
+function toISODate(d){return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`}
+function parseISO(s){
+  // Parse 'YYYY-MM-DD' as a local date (avoid TZ offset bugs)
+  if (!s) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m-1, d);
+}
+function fmtDateShort(d){
+  // "14 mai" / "May 14"
+  if (currentLang === 'fr') return `${d.getDate()} ${t('months')[d.getMonth()].toLowerCase()}`;
+  return `${t('monthsShort')[d.getMonth()]} ${d.getDate()}`;
+}
+function fmtDateLong(d){
+  if (currentLang === 'fr') return `${d.getDate()} ${t('months')[d.getMonth()].toLowerCase()} ${d.getFullYear()}`;
+  return `${t('months')[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+function fmtWeekday(d){return t('weekdays')[d.getDay()]}
+function fmtWeekdayShort(d){return t('weekdaysShort')[d.getDay()]}
+function daysBetween(a, b){
+  // inclusive count
+  const ms = parseISO(b).getTime() - parseISO(a).getTime();
+  return Math.floor(ms / 86400000) + 1;
+}
+function generateDaysArray(startISO, endISO){
+  const arr = [];
+  const start = parseISO(startISO);
+  const end = parseISO(endISO);
+  if (!start || !end || end < start) return arr;
+  let cur = new Date(start);
+  while (cur <= end){
+    arr.push({date: toISODate(cur), isOff:false, tasks:[]});
+    cur.setDate(cur.getDate()+1);
+  }
+  return arr;
+}
+
+// ============================================================
+// INDEXEDDB STORAGE
+// ============================================================
+const DB_NAME = 'smd-schedule-db';
+const DB_VERSION = 1;
+const STORE_SCHEDULES = 'schedules';
+const STORE_META = 'meta';
+let db = null;
+
+function openDB(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_SCHEDULES)){
+        d.createObjectStore(STORE_SCHEDULES, {keyPath:'id'});
+      }
+      if (!d.objectStoreNames.contains(STORE_META)){
+        d.createObjectStore(STORE_META, {keyPath:'key'});
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; res(db); };
+    req.onerror = (e) => rej(e.target.error);
+  });
+}
+
+function tx(storeName, mode='readonly'){
+  return db.transaction(storeName, mode).objectStore(storeName);
+}
+
+function loadAllSchedules(){
+  return new Promise((res, rej) => {
+    const req = tx(STORE_SCHEDULES).getAll();
+    req.onsuccess = () => res(req.result.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)));
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function saveSchedule(sched){
+  sched.updatedAt = Date.now();
+  return new Promise((res, rej) => {
+    const req = tx(STORE_SCHEDULES, 'readwrite').put(sched);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function deleteScheduleDB(id){
+  return new Promise((res, rej) => {
+    const req = tx(STORE_SCHEDULES, 'readwrite').delete(id);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+function loadSettings(){
+  return new Promise((res) => {
+    const req = tx(STORE_META).get('settings');
+    req.onsuccess = () => {
+      if (req.result && req.result.value){
+        settings = Object.assign(settings, req.result.value);
+      }
+      res();
+    };
+    req.onerror = () => res();
+  });
+}
+
+function saveSettingsDB(){
+  return new Promise((res, rej) => {
+    const req = tx(STORE_META, 'readwrite').put({key:'settings', value:settings});
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+// ============================================================
+// VIEW NAVIGATION
+// ============================================================
+function showView(name){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(name+'View').classList.add('active');
+  document.getElementById('newScheduleFab').style.display = name === 'home' ? '' : 'none';
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// HOME VIEW
+// ============================================================
+function renderHome(){
+  const list = document.getElementById('scheduleList');
+  const empty = document.getElementById('emptyState');
+  list.innerHTML = '';
+  if (schedules.length === 0){
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  schedules.forEach(s => {
+    const start = parseISO(s.startDate);
+    const end = parseISO(s.endDate);
+    const period = start && end ? `${fmtDateShort(start)} → ${fmtDateShort(end)} ${end.getFullYear()}` : '—';
+    const taskCount = (s.days||[]).reduce((acc, d) => acc + (d.tasks||[]).length, 0);
+    const div = document.createElement('div');
+    div.className = 'schedule-card';
+    div.innerHTML = `
+      <div class="schedule-card-info">
+        <div class="title">${escapeHTML(s.title || t('edit.untitled'))}</div>
+        <div class="meta">${period}</div>
+        <div class="count">${t('edit.tasksCount').replace('{n}', taskCount)}</div>
+      </div>
+      <div class="schedule-card-actions">
+        <button class="mini-btn" data-act="export" title="Export PDF" aria-label="Export PDF">⤓</button>
+        <button class="mini-btn danger" data-act="delete" title="Delete" aria-label="Delete">×</button>
+      </div>
+    `;
+    div.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-act]');
+      if (act){
+        e.stopPropagation();
+        if (act.dataset.act === 'delete') confirmDeleteSchedule(s.id);
+        else if (act.dataset.act === 'export'){ openSchedule(s.id); openExportModal(); }
+        return;
+      }
+      openSchedule(s.id);
+    });
+    list.appendChild(div);
+  });
+}
+
+function escapeHTML(s){return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// ============================================================
+// SCHEDULE CREATION & EDITING
+// ============================================================
+document.getElementById('newScheduleFab').addEventListener('click', () => {
+  const today = new Date();
+  const inWeek = new Date(today); inWeek.setDate(today.getDate()+6);
+  currentSchedule = {
+    id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    title: '',
+    startDate: toISODate(today),
+    endDate: toISODate(inWeek),
+    days: generateDaysArray(toISODate(today), toISODate(inWeek)),
+    createdAt: Date.now()
+  };
+  // auto-title
+  currentSchedule.title = autoTitle(currentSchedule);
+  saveSchedule(currentSchedule).then(refreshSchedules);
+  renderEditView();
+  showView('edit');
+});
+
+function autoTitle(sched){
+  const tpl = settings.titleTemplate || t('settings.defaultTpl');
+  const s = parseISO(sched.startDate);
+  const e = parseISO(sched.endDate);
+  return tpl
+    .replace('{start}', s ? fmtDateShort(s) : '...')
+    .replace('{end}', e ? fmtDateShort(e) : '...');
+}
+
+function openSchedule(id){
+  currentSchedule = schedules.find(s => s.id === id);
+  if (!currentSchedule) return;
+  renderEditView();
+  showView('edit');
+}
+
+function renderEditView(){
+  if (!currentSchedule) return;
+  document.getElementById('startDate').value = currentSchedule.startDate;
+  document.getElementById('endDate').value = currentSchedule.endDate;
+  document.getElementById('scheduleTitle').value = currentSchedule.title || '';
+  document.getElementById('scheduleTitleDisplay').textContent = currentSchedule.title || t('edit.untitled');
+  renderDays();
+}
+
+document.getElementById('backToHome').addEventListener('click', () => { showView('home'); });
+
+document.getElementById('startDate').addEventListener('change', onDatesChanged);
+document.getElementById('endDate').addEventListener('change', onDatesChanged);
+document.getElementById('scheduleTitle').addEventListener('input', () => {
+  if (!currentSchedule) return;
+  currentSchedule.title = document.getElementById('scheduleTitle').value;
+  document.getElementById('scheduleTitleDisplay').textContent = currentSchedule.title || t('edit.untitled');
+  saveSchedule(currentSchedule).then(refreshSchedules);
+});
+
+function onDatesChanged(){
+  if (!currentSchedule) return;
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+  const startD = parseISO(start);
+  const endD = parseISO(end);
+  if (!startD || !endD || endD < startD){
+    toast(t('edit.invalidDates'));
+    return;
+  }
+
+  // Detect if current title is just the auto-generated one for previous dates
+  // If so, we'll regenerate. Otherwise, preserve user's manual title.
+  const previousAutoTitle = autoTitle(currentSchedule);
+  const currentTitle = currentSchedule.title || '';
+  const isUsingAutoTitle = !currentTitle || currentTitle === previousAutoTitle;
+
+  currentSchedule.startDate = start;
+  currentSchedule.endDate = end;
+
+  // Rebuild days, preserving tasks/off-state for dates that still exist
+  const oldDaysMap = {};
+  (currentSchedule.days || []).forEach(d => { oldDaysMap[d.date] = d; });
+  const newDays = generateDaysArray(start, end);
+  newDays.forEach(d => {
+    if (oldDaysMap[d.date]){
+      d.tasks = oldDaysMap[d.date].tasks;
+      d.isOff = oldDaysMap[d.date].isOff;
+    }
+  });
+  currentSchedule.days = newDays;
+
+  // Refresh title if it was auto-generated
+  if (isUsingAutoTitle){
+    currentSchedule.title = autoTitle(currentSchedule);
+    document.getElementById('scheduleTitle').value = currentSchedule.title;
+  }
+
+  document.getElementById('scheduleTitleDisplay').textContent = currentSchedule.title || t('edit.untitled');
+  renderDays();
+  saveSchedule(currentSchedule).then(refreshSchedules);
+}
+
+function renderDays(){
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+  (currentSchedule.days || []).forEach((day, dayIdx) => {
+    const d = parseISO(day.date);
+    const card = document.createElement('div');
+    card.className = 'day-card' + (day.isOff ? ' off' : '');
+    card.innerHTML = `
+      <div class="day-header">
+        <div class="day-title">
+          <span class="weekday">${fmtWeekday(d)}</span>
+          <span class="date">${fmtDateShort(d)}</span>
+        </div>
+        <div class="day-actions">
+          <button class="off-btn ${day.isOff ? 'active':''}" data-day="${dayIdx}">${t('edit.off')}</button>
+        </div>
+      </div>
+      ${day.isOff ? '' : `
+      <div class="tasks-container">
+        <div class="task-list" data-day-idx="${dayIdx}"></div>
+        <button class="add-task-btn" data-day="${dayIdx}">${t('edit.addTask')}</button>
+      </div>`}
+    `;
+    container.appendChild(card);
+    if (!day.isOff){
+      const taskList = card.querySelector('.task-list');
+      renderTaskList(taskList, day, dayIdx);
+    }
+  });
+  attachDayHandlers();
+}
+
+function renderTaskList(listEl, day, dayIdx){
+  listEl.innerHTML = '';
+  if (!day.tasks || day.tasks.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'no-tasks';
+    empty.textContent = t('edit.noTasks');
+    listEl.appendChild(empty);
+    return;
+  }
+  day.tasks.forEach((task, taskIdx) => {
+    const row = document.createElement('div');
+    row.className = 'task-row';
+    row.draggable = true;
+    row.dataset.taskIdx = taskIdx;
+    row.dataset.dayIdx = dayIdx;
+    const typeLabel = task.type === 'other' && task.customType
+      ? task.customType
+      : t('types.'+task.type);
+    const seg = (task.pointFrom || task.pointTo) ? `${task.pointFrom||''}${task.pointFrom && task.pointTo ? '@' : ''}${task.pointTo||''}` : '';
+    const tags = (task.tags||[]).map(tg => `<span class="task-tag">${escapeHTML(t('tags.'+tg))}</span>`).join('');
+    row.innerHTML = `
+      <span class="drag-handle">⠿</span>
+      <div class="task-content">
+        <div class="task-line-1">
+          <span class="task-type-badge ${task.type}">${escapeHTML(typeLabel)}</span>
+          ${seg ? `<span class="task-segment">${escapeHTML(seg)}</span>`:''}
+          ${task.location ? `<span class="task-location">${escapeHTML(task.location)}</span>`:''}
+        </div>
+        ${tags ? `<div class="task-tags">${tags}</div>`:''}
+        ${task.notes ? `<div class="task-notes">${escapeHTML(task.notes)}</div>`:''}
+      </div>
+      <div class="task-row-actions">
+        <button class="mini-btn" data-act="edit">✎</button>
+        <button class="mini-btn danger" data-act="del">×</button>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+  attachTaskHandlers(listEl);
+}
+
+function attachDayHandlers(){
+  document.querySelectorAll('.off-btn').forEach(b => b.addEventListener('click', () => {
+    const idx = +b.dataset.day;
+    currentSchedule.days[idx].isOff = !currentSchedule.days[idx].isOff;
+    if (currentSchedule.days[idx].isOff) currentSchedule.days[idx].tasks = [];
+    saveSchedule(currentSchedule).then(refreshSchedules);
+    renderDays();
+  }));
+  document.querySelectorAll('.add-task-btn').forEach(b => b.addEventListener('click', () => {
+    openTaskModal(+b.dataset.day, null);
+  }));
+}
+
+function attachTaskHandlers(listEl){
+  listEl.querySelectorAll('.task-row').forEach(row => {
+    // Click actions
+    row.querySelector('[data-act="edit"]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTaskModal(+row.dataset.dayIdx, +row.dataset.taskIdx);
+    });
+    row.querySelector('[data-act="del"]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      confirmDeleteTask(+row.dataset.dayIdx, +row.dataset.taskIdx);
+    });
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('[data-act]') || e.target.closest('.drag-handle')) return;
+      openTaskModal(+row.dataset.dayIdx, +row.dataset.taskIdx);
+    });
+
+    // Drag and drop (within same day)
+    row.addEventListener('dragstart', (e) => {
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        dayIdx: row.dataset.dayIdx,
+        taskIdx: row.dataset.taskIdx
+      }));
+    });
+    row.addEventListener('dragend', () => {
+      row.classList.remove('dragging');
+      document.querySelectorAll('.task-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+    });
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+    row.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (!row.classList.contains('dragging')) row.classList.add('drag-over');
+    });
+    row.addEventListener('dragleave', () => {
+      row.classList.remove('drag-over');
+    });
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('drag-over');
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        const srcDay = +data.dayIdx;
+        const srcTask = +data.taskIdx;
+        const tgtDay = +row.dataset.dayIdx;
+        const tgtTask = +row.dataset.taskIdx;
+        if (srcDay === tgtDay && srcTask === tgtTask) return;
+
+        const tasks = currentSchedule.days[srcDay].tasks;
+        const [moved] = tasks.splice(srcTask, 1);
+
+        if (srcDay === tgtDay){
+          // adjust tgt index since we just removed an earlier item if applicable
+          const insertAt = srcTask < tgtTask ? tgtTask : tgtTask;
+          // simpler: same array, just insert at adjusted index
+          const adjustedTgt = srcTask < tgtTask ? tgtTask - 1 : tgtTask;
+          tasks.splice(adjustedTgt, 0, moved);
+        } else {
+          currentSchedule.days[tgtDay].tasks.splice(tgtTask, 0, moved);
+        }
+        saveSchedule(currentSchedule).then(refreshSchedules);
+        renderDays();
+      } catch(err){console.error(err)}
+    });
+  });
+
+  // Allow dropping in empty area at the end
+  listEl.addEventListener('dragover', (e) => { e.preventDefault(); });
+  listEl.addEventListener('drop', (e) => {
+    // only if dropped on the list bg (not a row, handled separately)
+    if (e.target !== listEl) return;
+    e.preventDefault();
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      const srcDay = +data.dayIdx;
+      const srcTask = +data.taskIdx;
+      const tgtDay = +listEl.dataset.dayIdx;
+      const moved = currentSchedule.days[srcDay].tasks.splice(srcTask,1)[0];
+      currentSchedule.days[tgtDay].tasks.push(moved);
+      saveSchedule(currentSchedule).then(refreshSchedules);
+      renderDays();
+    } catch(err){}
+  });
+}
+
+// ============================================================
+// TASK MODAL
+// ============================================================
+function renderTypeGrid(){
+  const g = document.getElementById('typeGrid');
+  g.innerHTML = '';
+  TASK_TYPES.forEach(type => {
+    const div = document.createElement('div');
+    div.className = 'type-option' + (editingTaskTypeBuffer === type ? ' selected' : '');
+    div.textContent = t('types.'+type);
+    div.dataset.type = type;
+    div.addEventListener('click', () => {
+      editingTaskTypeBuffer = type;
+      document.getElementById('customTypeField').style.display = type === 'other' ? '' : 'none';
+      renderTypeGrid();
+    });
+    g.appendChild(div);
+  });
+}
+
+function renderTagGrid(){
+  const g = document.getElementById('tagGrid');
+  g.innerHTML = '';
+  TAGS.forEach(tag => {
+    const div = document.createElement('div');
+    div.className = 'tag-chip' + (editingTaskTagsBuffer.includes(tag) ? ' selected' : '');
+    div.textContent = t('tags.'+tag);
+    div.dataset.tag = tag;
+    div.addEventListener('click', () => {
+      if (editingTaskTagsBuffer.includes(tag)){
+        editingTaskTagsBuffer = editingTaskTagsBuffer.filter(x => x !== tag);
+      } else {
+        editingTaskTagsBuffer.push(tag);
+      }
+      renderTagGrid();
+    });
+    g.appendChild(div);
+  });
+}
+
+function openTaskModal(dayIdx, taskIdx){
+  editingTask = {dayIdx, taskIdx};
+  let task = null;
+  if (taskIdx !== null){
+    task = currentSchedule.days[dayIdx].tasks[taskIdx];
+  }
+  editingTaskTypeBuffer = task?.type || 'cleaning';
+  editingTaskTagsBuffer = task?.tags ? [...task.tags] : [];
+  document.getElementById('taskModalTitle').textContent = task ? t('task.modalEdit') : t('task.modalTitle');
+  document.getElementById('customTypeInput').value = task?.customType || '';
+  document.getElementById('customTypeField').style.display = editingTaskTypeBuffer === 'other' ? '' : 'none';
+  document.getElementById('pointFrom').value = task?.pointFrom || '';
+  document.getElementById('pointTo').value = task?.pointTo || '';
+  document.getElementById('taskLocation').value = task?.location || '';
+  document.getElementById('taskNotes').value = task?.notes || '';
+  renderTypeGrid();
+  renderTagGrid();
+  document.getElementById('taskModal').classList.add('show');
+}
+
+function closeTaskModal(){
+  document.getElementById('taskModal').classList.remove('show');
+  editingTask = null;
+}
+
+document.getElementById('closeTaskModal').addEventListener('click', closeTaskModal);
+document.getElementById('cancelTask').addEventListener('click', closeTaskModal);
+
+document.getElementById('saveTask').addEventListener('click', () => {
+  if (!editingTask) return;
+  const {dayIdx, taskIdx} = editingTask;
+  const newTask = {
+    type: editingTaskTypeBuffer,
+    customType: document.getElementById('customTypeInput').value.trim(),
+    pointFrom: document.getElementById('pointFrom').value.trim(),
+    pointTo: document.getElementById('pointTo').value.trim(),
+    location: document.getElementById('taskLocation').value.trim(),
+    tags: [...editingTaskTagsBuffer],
+    notes: document.getElementById('taskNotes').value.trim()
+  };
+  if (taskIdx !== null){
+    currentSchedule.days[dayIdx].tasks[taskIdx] = newTask;
+  } else {
+    if (!currentSchedule.days[dayIdx].tasks) currentSchedule.days[dayIdx].tasks = [];
+    currentSchedule.days[dayIdx].tasks.push(newTask);
+  }
+  saveSchedule(currentSchedule).then(refreshSchedules);
+  renderDays();
+  closeTaskModal();
+});
+
+// Close modal by clicking backdrop
+document.getElementById('taskModal').addEventListener('click', (e) => {
+  if (e.target.id === 'taskModal') closeTaskModal();
+});
+
+// ============================================================
+// CONFIRM MODAL
+// ============================================================
+function showConfirm(textKey, subKey, onOk){
+  document.getElementById('confirmText').textContent = t(textKey);
+  document.getElementById('confirmSub').textContent = subKey ? t(subKey) : '';
+  pendingConfirm = onOk;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm(){
+  document.getElementById('confirmModal').classList.remove('show');
+  pendingConfirm = null;
+}
+document.getElementById('closeConfirm').addEventListener('click', closeConfirm);
+document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+document.getElementById('confirmOk').addEventListener('click', () => {
+  if (pendingConfirm) pendingConfirm();
+  closeConfirm();
+});
+document.getElementById('confirmModal').addEventListener('click', (e) => {
+  if (e.target.id === 'confirmModal') closeConfirm();
+});
+
+function confirmDeleteSchedule(id){
+  showConfirm('confirm.deleteSched', 'confirm.deleteSchedSub', async () => {
+    await deleteScheduleDB(id);
+    await refreshSchedules();
+    toast(t('toast.deleted'));
+  });
+}
+function confirmDeleteTask(dayIdx, taskIdx){
+  showConfirm('confirm.deleteTask', null, async () => {
+    currentSchedule.days[dayIdx].tasks.splice(taskIdx, 1);
+    await saveSchedule(currentSchedule);
+    await refreshSchedules();
+    renderDays();
+    toast(t('toast.taskDeleted'));
+  });
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  document.getElementById('settingUserName').value = settings.userName || '';
+  document.getElementById('settingCompany').value = settings.company || '';
+  document.getElementById('settingTitleTemplate').value = settings.titleTemplate || '';
+  showView('settings');
+});
+document.getElementById('backFromSettings').addEventListener('click', () => {
+  showView(currentSchedule ? 'edit' : 'home');
+});
+document.getElementById('saveSettings').addEventListener('click', async () => {
+  settings.userName = document.getElementById('settingUserName').value.trim();
+  settings.company = document.getElementById('settingCompany').value.trim();
+  settings.titleTemplate = document.getElementById('settingTitleTemplate').value.trim();
+  await saveSettingsDB();
+  applyTranslations();
+  toast(t('settings.saved'));
+  showView(currentSchedule ? 'edit' : 'home');
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg){
+  let el = document.querySelector('.toast');
+  if (el) el.remove();
+  el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ============================================================
+// PDF EXPORT
+// ============================================================
+document.getElementById('exportBtn').addEventListener('click', openExportModal);
+
+function openExportModal(){
+  document.getElementById('exportModal').classList.add('show');
+}
+document.getElementById('closeExportModal').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.remove('show');
+});
+document.getElementById('cancelExport').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.remove('show');
+});
+document.getElementById('exportModal').addEventListener('click', (e) => {
+  if (e.target.id === 'exportModal') document.getElementById('exportModal').classList.remove('show');
+});
+document.querySelectorAll('.preview-option').forEach(opt => opt.addEventListener('click', () => {
+  document.querySelectorAll('.preview-option').forEach(x => x.classList.remove('selected'));
+  opt.classList.add('selected');
+  selectedExportFormat = opt.dataset.format;
+}));
+document.getElementById('confirmExport').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.remove('show');
+  setTimeout(() => generatePDF(selectedExportFormat), 100);
+});
+
+function generatePDF(format){
+  if (!currentSchedule){toast(t('export.error'));return}
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+
+    // Header
+    const start = parseISO(currentSchedule.startDate);
+    const end = parseISO(currentSchedule.endDate);
+    const period = start && end ? `${fmtDateLong(start)} → ${fmtDateLong(end)}` : '—';
+
+    drawPdfHeader(doc, period);
+
+    if (format === 'table'){
+      drawTableLayout(doc);
+    } else {
+      drawListLayout(doc);
+    }
+
+    // Footer with page numbers
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++){
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(120,120,120);
+      doc.text(`${t('pdf.page')} ${i} ${t('pdf.of')} ${totalPages}`, 105, 290, {align:'center'});
+    }
+
+    // Filename
+    const slug = (currentSchedule.title || 'schedule').replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
+    const filename = `${slug}_${currentSchedule.startDate}_${currentSchedule.endDate}.pdf`;
+    doc.save(filename);
+    toast(t('export.success'));
+  } catch(err){
+    console.error(err);
+    toast(t('export.error'));
+  }
+}
+
+function drawPdfHeader(doc, period){
+  // Brand strip
+  doc.setFillColor(8, 12, 10);
+  doc.rect(0, 0, 210, 22, 'F');
+
+  // SMD logo (small green square)
+  doc.setDrawColor(0, 255, 136);
+  doc.setLineWidth(0.4);
+  doc.rect(12, 7, 8, 8);
+  doc.setFontSize(9);
+  doc.setTextColor(0, 255, 136);
+  doc.setFont('helvetica','bold');
+  doc.text('SMD', 16, 12.4, {align:'center'});
+
+  doc.setFontSize(8);
+  doc.setTextColor(140, 160, 145);
+  doc.setFont('helvetica','normal');
+  doc.text('S.M.D SOLUTIONS', 24, 11);
+
+  doc.setFontSize(13);
+  doc.setTextColor(232, 240, 234);
+  doc.setFont('helvetica','bold');
+  doc.text(currentSchedule.title || t('edit.untitled'), 24, 16);
+
+  // Bottom rule
+  doc.setDrawColor(0, 255, 136);
+  doc.setLineWidth(0.3);
+  doc.line(0, 22, 210, 22);
+
+  // Reset
+  doc.setTextColor(40, 40, 40);
+
+  // Metadata block
+  let y = 30;
+  doc.setFontSize(9);
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(80, 80, 80);
+  doc.text(`${t('pdf.period').toUpperCase()}:`, 12, y);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(20, 20, 20);
+  doc.text(period, 38, y);
+
+  y += 5;
+  if (settings.userName){
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(80, 80, 80);
+    doc.text(`${t('pdf.preparedBy').toUpperCase()}:`, 12, y);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(20, 20, 20);
+    let nameLine = settings.userName;
+    if (settings.company) nameLine += ` · ${settings.company}`;
+    doc.text(nameLine, 38, y);
+    y += 5;
+  }
+
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(80, 80, 80);
+  doc.text(`${t('pdf.generated').toUpperCase()}:`, 12, y);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(20, 20, 20);
+  doc.text(fmtDateLong(new Date()), 38, y);
+
+  // Set next Y starting point as a property on doc for layout fns
+  doc._smdY = y + 9;
+}
+
+function taskTypeLabel(task){
+  return task.type === 'other' && task.customType ? task.customType : t('types.'+task.type);
+}
+function taskSegment(task){
+  if (!task.pointFrom && !task.pointTo) return '';
+  return `${task.pointFrom||''}${task.pointFrom && task.pointTo ? '@' : ''}${task.pointTo||''}`;
+}
+function taskTagsList(task){
+  if (!task.tags || !task.tags.length) return '';
+  return task.tags.map(tg => t('tags.'+tg)).join(', ');
+}
+
+function drawTableLayout(doc){
+  // Build rows: one row per task, grouped visually by day
+  const body = [];
+  (currentSchedule.days || []).forEach(day => {
+    const d = parseISO(day.date);
+    const dayLabel = `${fmtWeekdayShort(d)}\n${fmtDateShort(d)}`;
+    if (day.isOff){
+      body.push([
+        {content: dayLabel, styles:{fontStyle:'bold'}},
+        {content: t('pdf.offDay'), colSpan:4, styles:{halign:'center', textColor:[180,120,40], fontStyle:'italic'}}
+      ]);
+      return;
+    }
+    if (!day.tasks || day.tasks.length === 0){
+      body.push([
+        {content: dayLabel, styles:{fontStyle:'bold'}},
+        {content: t('pdf.noTask'), colSpan:4, styles:{halign:'center', textColor:[140,140,140], fontStyle:'italic'}}
+      ]);
+      return;
+    }
+    day.tasks.forEach((task, i) => {
+      let notes = task.notes || '';
+      const tagList = taskTagsList(task);
+      if (tagList){
+        notes = `[${tagList}]${notes ? '  ' + notes : ''}`;
+      }
+      body.push([
+        i === 0 ? {content: dayLabel, styles:{fontStyle:'bold', valign:'middle'}, rowSpan: day.tasks.length} : null,
+        taskTypeLabel(task),
+        taskSegment(task),
+        task.location || '',
+        notes
+      ].filter(x => x !== null));
+    });
+  });
+
+  doc.autoTable({
+    startY: doc._smdY,
+    head: [[t('pdf.day'), t('pdf.type'), t('pdf.segment'), t('pdf.location'), t('pdf.notes')]],
+    body,
+    theme:'grid',
+    headStyles:{
+      fillColor:[8, 12, 10],
+      textColor:[0, 255, 136],
+      fontSize:9,
+      fontStyle:'bold',
+      lineColor:[31, 42, 36],
+      lineWidth:0.2
+    },
+    bodyStyles:{
+      fontSize:9,
+      textColor:[20, 20, 20],
+      lineColor:[200, 210, 200],
+      lineWidth:0.15,
+      cellPadding:2.5
+    },
+    alternateRowStyles:{fillColor:[247, 250, 247]},
+    columnStyles:{
+      0:{cellWidth:24, fillColor:[240, 248, 242]},
+      1:{cellWidth:25, fontStyle:'bold'},
+      2:{cellWidth:28, fontStyle:'bold'},
+      3:{cellWidth:42},
+      4:{cellWidth:'auto'}
+    },
+    margin:{left:12, right:12}
+  });
+}
+
+function drawListLayout(doc){
+  let y = doc._smdY;
+  const left = 14;
+  const pageH = 297;
+  const bottomMargin = 18;
+
+  (currentSchedule.days || []).forEach(day => {
+    const d = parseISO(day.date);
+    const dayHeader = `${fmtWeekday(d)} · ${fmtDateLong(d)}`;
+    // Estimate space needed for this day block
+    const taskCount = day.isOff ? 0 : (day.tasks||[]).length;
+    const blockHeight = 8 + Math.max(1, taskCount) * 7 + 4;
+
+    // Page break if needed
+    if (y + blockHeight > pageH - bottomMargin){
+      doc.addPage();
+      y = 16;
+    }
+
+    // Day header line
+    doc.setDrawColor(0, 200, 110);
+    doc.setLineWidth(0.5);
+    doc.line(left, y, left+2, y);
+    doc.setFontSize(11);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(20, 20, 20);
+    doc.text(dayHeader, left + 5, y + 0.5);
+    doc.setDrawColor(220, 230, 220);
+    doc.setLineWidth(0.15);
+    doc.line(left, y + 2, 196, y + 2);
+
+    y += 7;
+
+    if (day.isOff){
+      doc.setFont('helvetica','italic');
+      doc.setFontSize(9);
+      doc.setTextColor(180, 120, 40);
+      doc.text(`— ${t('pdf.offDay')} —`, left + 5, y);
+      y += 8;
+      return;
+    }
+    if (!day.tasks || day.tasks.length === 0){
+      doc.setFont('helvetica','italic');
+      doc.setFontSize(9);
+      doc.setTextColor(140, 140, 140);
+      doc.text(t('pdf.noTask'), left + 5, y);
+      y += 8;
+      return;
+    }
+
+    // Tasks
+    day.tasks.forEach(task => {
+      // Re-check page break for each task
+      if (y > pageH - bottomMargin){
+        doc.addPage();
+        y = 16;
+      }
+      doc.setFontSize(9.5);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(20, 20, 20);
+      // Build the task line: " - TYPE  SEG  Location   (tag1, tag2)"
+      const parts = [];
+      parts.push(`- ${taskTypeLabel(task).toUpperCase()}`);
+      const seg = taskSegment(task);
+      if (seg) parts.push(seg);
+      if (task.location) parts.push(task.location);
+      const tagList = taskTagsList(task);
+      if (tagList) parts.push(`(${tagList})`);
+      const line = parts.join('  ');
+      // Wrap if too long
+      const wrapped = doc.splitTextToSize(line, 178);
+      wrapped.forEach((ln, i) => {
+        doc.text(ln, left + 5, y);
+        y += 5;
+      });
+      if (task.notes){
+        doc.setFont('helvetica','italic');
+        doc.setTextColor(110, 110, 110);
+        doc.setFontSize(8.5);
+        const notesWrapped = doc.splitTextToSize(`↪ ${task.notes}`, 170);
+        notesWrapped.forEach(ln => {
+          if (y > pageH - bottomMargin){ doc.addPage(); y = 16; }
+          doc.text(ln, left + 9, y);
+          y += 4.5;
+        });
+      }
+      y += 1;
+    });
+    y += 4;
+  });
+}
+
+// ============================================================
+// REFRESH & INIT
+// ============================================================
+async function refreshSchedules(){
+  schedules = await loadAllSchedules();
+  renderHome();
+}
+
+async function init(){
+  // Restore language
+  try {
+    const saved = localStorage.getItem('smd-sched-lang');
+    if (saved === 'fr' || saved === 'en'){
+      currentLang = saved;
+      document.querySelectorAll('.lang-toggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === currentLang);
+      });
+    }
+  } catch(e){}
+
+  await openDB();
+  await loadSettings();
+  await refreshSchedules();
+  applyTranslations();
+}
+
+init();
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
